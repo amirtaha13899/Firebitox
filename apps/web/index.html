@@ -1,1 +1,320 @@
-PLACEHOLDER_INDEX
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Firebitox — چت هوشمند</title>
+<link rel="icon" href="/assets/logo/firebitox-icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#0a0a0f; --bg2:#1a0a2e; --bg3:#0f1a2e;
+  --glass:rgba(255,255,255,0.06); --glass-border:rgba(255,255,255,0.12);
+  --text:#f0f0f8; --muted:#9a9ab0; --accent:#ff6b1a; --accent2:#ffd600;
+  --user-bg:linear-gradient(135deg,rgba(255,107,26,0.18),rgba(255,138,0,0.12));
+  --bot-bg:rgba(255,255,255,0.05);
+  --radius:16px;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+body.light{
+  --bg1:#f5f5fa; --bg2:#e8e8f5; --bg3:#f0f0fa;
+  --glass:rgba(255,255,255,0.7); --glass-border:rgba(0,0,0,0.08);
+  --text:#1a1a2e; --muted:#6a6a8a; --user-bg:linear-gradient(135deg,rgba(255,107,26,0.12),rgba(255,138,0,0.08));
+  --bot-bg:rgba(255,255,255,0.8);
+  --shadow:0 8px 32px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Vazirmatn','Inter',system-ui,sans-serif;
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
+  color:var(--text);
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;
+  overflow:hidden;
+  transition:background 0.4s ease;
+}
+/* animated background orbs */
+body::before,body::after{
+  content:'';position:fixed;border-radius:50%;filter:blur(80px);opacity:0.4;pointer-events:none;z-index:0;
+  animation:float 20s ease-in-out infinite;
+}
+body::before{width:400px;height:400px;background:radial-gradient(circle,#ff6b1a,transparent);top:-100px;right:-100px}
+body::after{width:500px;height:500px;background:radial-gradient(circle,#7c3aed,transparent);bottom:-150px;left:-150px;animation-delay:-10s}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+
+header{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;
+  background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--glass-border);
+  flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:38px;filter:drop-shadow(0 0 8px rgba(255,107,26,0.5));transition:transform 0.3s}
+.brand img:hover{transform:scale(1.1) rotate(5deg)}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-0.5;
+  background:linear-gradient(135deg,#ff6b1a,#ffd600);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.brand .tag{font-size:11px;color:var(--muted);font-weight:400}
+.controls{display:flex;gap:8px}
+.controls button{
+  background:var(--glass);border:1px solid var(--glass-border);color:var(--text);
+  padding:8px 14px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:500;
+  transition:all 0.2s;backdrop-filter:blur(10px);
+}
+.controls button:hover{background:rgba(255,107,26,0.15);border-color:var(--accent);transform:translateY(-1px)}
+.controls button.primary{background:linear-gradient(135deg,#ff3d00,#ff8a00);color:#fff;border:none;font-weight:600}
+.controls button.primary:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 4px 16px rgba(255,107,26,0.4)}
+
+.chat-wrap{flex:1;position:relative;z-index:5;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.chat{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:24px 20px;
+  display:flex;flex-direction:column;gap:16px;
+  scroll-behavior:smooth;
+}
+.chat::-webkit-scrollbar{width:6px}
+.chat::-webkit-scrollbar-track{background:transparent}
+.chat::-webkit-scrollbar-thumb{background:var(--glass-border);border-radius:3px}
+
+.msg{
+  max-width:80%;padding:14px 18px;border-radius:var(--radius);
+  line-height:1.7;font-size:15px;white-space:pre-wrap;word-wrap:break-word;
+  animation:msgIn 0.35s cubic-bezier(0.2,0.8,0.2,1);
+  position:relative;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+.msg.user{
+  align-self:flex-end;
+  background:var(--user-bg);border:1px solid rgba(255,107,26,0.25);
+  border-bottom-right-radius:4px;
+}
+.msg.bot{
+  align-self:flex-start;
+  background:var(--bot-bg);border:1px solid var(--glass-border);
+  border-bottom-left-radius:4px;backdrop-filter:blur(10px);
+}
+.msg .meta{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.msg .meta .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.msg.bot .meta .dot{background:#7c3aed}
+.msg .content{position:relative}
+.msg .avatar{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;margin-inline-end:8px;vertical-align:middle}
+.msg.user .avatar{background:linear-gradient(135deg,#ff6b1a,#ffd600)}
+.msg.bot .avatar{background:linear-gradient(135deg,#7c3aed,#3b82f6)}
+
+.empty-state{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:16px;color:var(--muted);text-align:center;padding:40px;
+  animation:msgIn 0.5s ease;
+}
+.empty-state .logo-big{width:80px;height:80px;opacity:0.6;filter:drop-shadow(0 0 20px rgba(255,107,26,0.3))}
+.empty-state h2{font-size:22px;font-weight:700;color:var(--text)}
+.empty-state p{max-width:360px;font-size:14px;line-height:1.8}
+
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:typing 1.4s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:0.2s}
+.typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-8px);opacity:1}}
+
+.input-area{
+  position:relative;z-index:10;
+  padding:16px 20px 20px;
+  background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--glass-border);
+  flex-shrink:0;
+}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+.input-row textarea{
+  flex:1;background:var(--bot-bg);color:var(--text);
+  border:1px solid var(--glass-border);border-radius:14px;
+  padding:14px 18px;font-family:inherit;font-size:15px;
+  resize:none;min-height:52px;max-height:120px;
+  transition:border-color 0.2s,box-shadow 0.2s;
+  backdrop-filter:blur(10px);
+}
+.input-row textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,107,26,0.15)}
+.input-row textarea::placeholder{color:var(--muted)}
+.send-btn{
+  background:linear-gradient(135deg,#ff3d00,#ff8a00);color:#fff;border:none;
+  width:52px;height:52px;border-radius:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;flex-shrink:0;
+  box-shadow:0 4px 16px rgba(255,107,26,0.3);
+}
+.send-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 6px 20px rgba(255,107,26,0.5)}
+.send-btn:active{transform:scale(0.95)}
+.send-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.send-btn svg{width:22px;height:22px}
+
+.status-bar{font-size:12px;color:var(--muted);padding:0 20px 8px;text-align:center;min-height:20px}
+.status-bar.error{color:#ff6b6b}
+
+@media (max-width:640px){
+  .msg{max-width:90%;font-size:14px}
+  header{padding:10px 14px}
+  .brand h1{font-size:17px}
+  .brand img{height:32px}
+  .input-area{padding:12px 14px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="/assets/logo/firebitox-icon.svg" alt="Firebitox">
+    <div>
+      <h1>Firebitox</h1>
+      <div class="tag" id="tagline">دستیار هوش مصنوعی</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="langBtn" title="Language">EN</button>
+    <button id="themeBtn" title="Theme">☀</button>
+    <button id="clearBtn" title="Clear">🗑</button>
+  </div>
+</header>
+
+<div class="chat-wrap">
+  <div class="chat" id="chat">
+    <div class="empty-state" id="empty">
+      <img class="logo-big" src="/assets/logo/firebitox-icon.svg" alt="">
+      <h2 id="welcome">سلام! 👋</h2>
+      <p id="welcomeText">من Firebitox هستم، یک دستیار هوش مصنوعی. پیام خود را بنویسید تا گفتگو شروع شود.</p>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar" id="status"></div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="input" placeholder="پیام خود را بنویسید..." rows="1"></textarea>
+    <button class="send-btn" id="sendBtn" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+    </button>
+  </div>
+</div>
+
+<script src="/inference.js"></script>
+<script>
+const API = (window.FIREBITOX_API || (location.origin.replace(/\/$/,'')));
+let lang = 'fa';
+let theme = 'dark';
+const i18n = {
+  fa: {
+    tagline:'دستیار هوش مصنوعی', welcome:'سلام! 👋',
+    welcomeText:'من Firebitox هستم. پیام خود را بنویسید تا گفتگو شروع شود.',
+    placeholder:'پیام خود را بنویسید...', send:'ارسال', clear:'پاک کردن',
+    you:'شما', bot:'Firebitox', loading:'در حال پاسخ...',
+    empty:'پیامی بفرستید تا گفتگو شروع شود.',
+    errFetch:'خطا در اتصال به سرور. بک‌اند در دسترس نیست.',
+    errHttp:'خطای سرور',
+    langBtn:'EN'
+  },
+  en: {
+    tagline:'AI Assistant', welcome:'Hello! 👋',
+    welcomeText:'I am Firebitox. Type a message to start chatting.',
+    placeholder:'Type your message...', send:'Send', clear:'Clear',
+    you:'You', bot:'Firebitox', loading:'Thinking...',
+    empty:'Send a message to start chatting.',
+    errFetch:'Connection error. Backend is not reachable.',
+    errHttp:'Server error',
+    langBtn:'FA'
+  }
+};
+function t(k){ return i18n[lang][k]; }
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang==='fa'?'rtl':'ltr';
+  document.getElementById('tagline').textContent = t('tagline');
+  document.getElementById('welcome').textContent = t('welcome');
+  document.getElementById('welcomeText').textContent = t('welcomeText');
+  document.getElementById('input').placeholder = t('placeholder');
+  document.getElementById('langBtn').textContent = t('langBtn');
+}
+function applyTheme(){
+  document.body.classList.toggle('light', theme==='light');
+  document.getElementById('themeBtn').textContent = theme==='dark'?'☀️':'🌙';
+}
+document.getElementById('langBtn').onclick = ()=>{ lang = lang==='fa'?'en':'fa'; applyLang(); };
+document.getElementById('themeBtn').onclick = ()=>{ theme = theme==='dark'?'light':'dark'; applyTheme(); };
+document.getElementById('clearBtn').onclick = ()=>{ 
+  document.getElementById('chat').innerHTML = '';
+  const e = document.createElement('div'); e.className='empty-state'; e.id='empty';
+  e.innerHTML = `<img class="logo-big" src="/assets/logo/firebitox-icon.svg" alt=""><h2 id="welcome">${t('welcome')}</h2><p id="welcomeText">${t('welcomeText')}</p>`;
+  document.getElementById('chat').appendChild(e);
+};
+
+const chat = document.getElementById('chat');
+const input = document.getElementById('input');
+const status = document.getElementById('status');
+
+function addMsg(role, text){
+  const empty = document.getElementById('empty');
+  if(empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role==='user'?'user':'bot');
+  const avatar = role==='user'?'👤':'🔥';
+  div.innerHTML = `<div class="meta"><span class="avatar">${avatar}</span>${role==='user'?t('you'):t('bot')}</div><div class="content">${escapeHtml(text)}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showTyping(){
+  const empty = document.getElementById('empty');
+  if(empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id='typing';
+  div.innerHTML = `<div class="meta"><span class="avatar">🔥</span>${t('bot')}</div><div class="typing"><span></span><span></span><span></span></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+function removeTyping(){ const el=document.getElementById('typing'); if(el) el.remove(); }
+
+async function send(){
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  addMsg('user', text);
+  showTyping();
+  status.textContent = t('loading');
+  status.classList.remove('error');
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  try {
+    if(!window.FirebitoxInference.isLoaded()){
+      status.textContent = 'در حال بارگذاری مدل...';
+    }
+    removeTyping();
+    const msgEl = document.createElement('div');
+    msgEl.className = 'msg bot';
+    msgEl.innerHTML = '<div class="meta"><span class="avatar">🔥</span>'+t('bot')+'</div><div class="content"></div>';
+    const contentEl = msgEl.querySelector('.content');
+    chat.appendChild(msgEl);
+    chat.scrollTop = chat.scrollHeight;
+    const reply = await window.FirebitoxInference.generate(text, 64, 0.8, (partial) => {
+      contentEl.textContent = partial;
+      chat.scrollTop = chat.scrollHeight;
+    });
+    contentEl.textContent = reply || '(empty)';
+  } catch(e){
+    removeTyping();
+    status.textContent = t('errFetch');
+    status.classList.add('error');
+    addMsg('assistant', '⚠️ ' + t('errFetch') + '\n' + String(e).slice(0,200));
+  } finally {
+    btn.disabled = false;
+    setTimeout(()=>{ status.textContent=''; status.classList.remove('error'); }, 4000);
+  }
+}
+document.getElementById('sendBtn').onclick = send;
+input.addEventListener('keydown', e=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); send(); } });
+input.addEventListener('input', ()=>{ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,120)+'px'; });
+
+applyLang(); applyTheme();
+</script>
+</body>
+</html>
